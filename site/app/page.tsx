@@ -97,7 +97,7 @@ export default function Page() {
 
       <footer>
         <p>
-          Made in Manila by <a href="https://sensei-david.vercel.app">David Jamandre</a>. Open source under{' '}
+          Made in Manila by <a href="https://davidjamandre.vercel.app">David Jamandre</a>. Open source under{' '}
           <a href={`${REPO}/blob/main/LICENSE`}>GPL-3.0</a>.
         </p>
         <p>
