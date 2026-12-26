@@ -1,0 +1,5 @@
+app/src-tauri/vendor
+app/src-tauri/target
+app/node_modules
+app/src-tauri/gen
+LICENSE

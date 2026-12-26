@@ -6,7 +6,6 @@ next-env.d.ts
 app/src-tauri/vendor/*
 !app/src-tauri/vendor/.gitkeep
 app/src-tauri/gen/
-graphify-out/cache/
 .env*
 !.env.example
 *.pem
@@ -14,3 +13,5 @@ graphify-out/cache/
 PLAN.md
 *.plan.md
 .DS_Store
+graphify-out/cache/
+graphify-out/.graphify_*
