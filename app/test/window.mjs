@@ -40,7 +40,7 @@ async function openWithDriver() {
 }
 
 async function openWithDevTools() {
-  driver = spawn(application, { stdio: 'inherit', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' } })
+  driver = spawn(application, { stdio: 'inherit', env: { ...process.env, TANGGAL_TEST_PORT: '9222' } })
   driver.on('exit', (code) => console.log('The app closed with code', code))
   let target
   for (let i = 0; i < 120 && !target; i++) {

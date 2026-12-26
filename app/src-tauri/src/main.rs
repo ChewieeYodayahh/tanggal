@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use tanggal::engine::{Engine, Frame, Result, Subject, text};
 use tanggal::video::{self, Background};
 use tauri::ipc::{Channel, InvokeBody, InvokeResponseBody, Request, Response};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager, State, WebviewWindowBuilder};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
 struct App {
@@ -191,6 +191,18 @@ fn vendor(app: &AppHandle) -> Result<PathBuf> {
     Ok(if bundled.join("isnet.onnx").exists() { bundled } else { source })
 }
 
+fn open_window(app: &AppHandle) -> tauri::Result<()> {
+    let window = WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
+    let port = std::env::var("TANGGAL_TEST_PORT").ok().and_then(|port| port.parse::<u16>().ok());
+    let window = match port {
+        Some(port) => window.additional_browser_args(&format!(
+            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"
+        )),
+        None => window,
+    };
+    window.build().map(|_| ())
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -198,6 +210,7 @@ fn main() {
         .setup(|app| {
             let engine = Engine::new(&vendor(app.handle())?)?;
             app.manage(App { engine: Arc::new(Mutex::new(engine)), cancelled: Arc::default() });
+            open_window(app.handle())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

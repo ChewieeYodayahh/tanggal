@@ -7,7 +7,7 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [
-      { "title": "Tanggal", "width": 1240, "height": 800, "minWidth": 900, "minHeight": 620, "backgroundColor": "#D6E6F2" }
+      { "create": false, "title": "Tanggal", "width": 1240, "height": 800, "minWidth": 900, "minHeight": 620, "backgroundColor": "#D6E6F2" }
     ],
     "security": { "csp": "default-src 'self' ipc: http://ipc.localhost; img-src 'self' blob:; style-src 'self' 'unsafe-inline'" }
   },
