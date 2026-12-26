@@ -1,0 +1,13 @@
+{
+  "name": "tanggal-app",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "cargo test --release --manifest-path src-tauri/Cargo.toml",
+    "test:window": "node --test test/window.mjs"
+  },
+  "devDependencies": { "@tauri-apps/cli": "2.13.1" }
+}

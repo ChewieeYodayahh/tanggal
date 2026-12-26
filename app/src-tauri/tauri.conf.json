@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Tanggal",
+  "version": "0.1.0",
+  "identifier": "ph.tanggal.app",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      { "title": "Tanggal", "width": 1240, "height": 800, "minWidth": 900, "minHeight": 620, "backgroundColor": "#D6E6F2" }
+    ],
+    "security": { "csp": "default-src 'self' ipc: http://ipc.localhost; img-src 'self' blob:; style-src 'self' 'unsafe-inline'" }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "David Jamandre",
+    "license": "GPL-3.0-only",
+    "copyright": "2026 David Jamandre",
+    "category": "GraphicsAndDesign",
+    "shortDescription": "Background remover for photos and videos",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "resources": ["vendor/*"],
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  }
+}
