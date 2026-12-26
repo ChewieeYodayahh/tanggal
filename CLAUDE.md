@@ -31,7 +31,7 @@ Run these in `site`: `npm run dev`, `npm run build`.
 `graphify-out/GRAPH_REPORT.md` maps the code. Read it before exploring widely. Refresh it with `graphify update .` after larger changes.
 
 ## Release
-Push a tag such as `v0.1.1`. GitHub Actions builds on Windows, installs the app, tests it, and publishes `Tanggal-Setup.exe`. Update the version in `Cargo.toml` and `tauri.conf.json` first.
+Push a tag such as `v0.1.1`, or publish a pre-release with that tag on GitHub. GitHub Actions builds on Windows, installs the app, tests it, and publishes `Tanggal-Setup.exe`. Update the version in `Cargo.toml` and `tauri.conf.json` first.
 
 ## Known gaps
 - The installer is not code-signed, so SmartScreen warns.

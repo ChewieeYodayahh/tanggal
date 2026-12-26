@@ -54,6 +54,8 @@ jobs:
         run: |
           cp src-tauri/target/release/bundle/nsis/*-setup.exe Tanggal-Setup.exe
           sha256sum Tanggal-Setup.exe | tee Tanggal-Setup.exe.sha256
-          gh release create "$GITHUB_REF_NAME" Tanggal-Setup.exe Tanggal-Setup.exe.sha256 --title "Tanggal ${GITHUB_REF_NAME#v}" --notes-file ../docs/release-notes.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --prerelease --title "Tanggal ${GITHUB_REF_NAME#v}" --notes ""
+          gh release upload "$GITHUB_REF_NAME" Tanggal-Setup.exe Tanggal-Setup.exe.sha256 --clobber
+          gh release edit "$GITHUB_REF_NAME" --notes-file ../docs/release-notes.md --prerelease=false --latest
         env:
           GH_TOKEN: ${{ github.token }}
