@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tanggal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="wordmark">tanggal</span>
+    <span id="filename"></span>
+    <div class="history">
+      <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <canvas id="view"></canvas>
+    <div id="compare" role="slider" tabindex="0" aria-label="Compare with the original" aria-valuemin="0" aria-valuemax="100" hidden>
+      <span><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg></span>
+    </div>
+    <div id="brush" hidden></div>
+    <button id="empty">
+      <span class="sticker"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4"/></svg></span>
+      <strong>Drop photos or videos here</strong>
+      <span>or click to choose files. Everything stays on this computer.</span>
+    </button>
+    <div id="working" role="status" hidden>
+      <strong id="working-title"></strong>
+      <progress id="working-bar" max="1"></progress>
+      <span id="working-detail"></span>
+      <button id="cancel" hidden>Cancel</button>
+    </div>
+    <div id="toast" role="status" hidden><span></span><button hidden>Show in folder</button></div>
+  </main>
+
+  <aside>
+    <fieldset id="subject" hidden>
+      <legend>What is in the video?</legend>
+      <div class="switch">
+        <label><input type="radio" name="subject" value="person" checked><span>People</span></label>
+        <label><input type="radio" name="subject" value="object"><span>Anything</span></label>
+      </div>
+      <p id="subject-note"></p>
+    </fieldset>
+
+    <fieldset id="background">
+      <legend>Background</legend>
+      <div class="grid">
+        <label><input type="radio" name="background" value="none" checked><span><i class="chip checker"></i>Transparent</span></label>
+        <label><input type="radio" name="background" value="color"><span><i class="chip" id="color-chip"></i>Color</span></label>
+        <label><input type="radio" name="background" value="image"><span>Picture</span></label>
+        <label><input type="radio" name="background" value="blur"><span>Blur</span></label>
+      </div>
+      <div id="color-row" hidden>
+        <button data-color="#FFFFFF" aria-label="White"></button>
+        <button data-color="#14213D" aria-label="Navy"></button>
+        <button data-color="#FFC72C" aria-label="Yellow"></button>
+        <button data-color="#E4312B" aria-label="Red"></button>
+        <button data-color="#00B140" aria-label="Green screen"></button>
+        <input id="color" type="color" value="#ffc72c" aria-label="Pick any color">
+      </div>
+    </fieldset>
+
+    <fieldset id="refine">
+      <legend>Fix the edges</legend>
+      <div class="switch three">
+        <label><input type="radio" name="tool" value="move" checked><span>Move</span></label>
+        <label><input type="radio" name="tool" value="erase"><span>Erase</span></label>
+        <label><input type="radio" name="tool" value="restore"><span>Restore</span></label>
+      </div>
+      <label class="range">Brush size <output id="size-label">36</output>
+        <input id="size" type="range" min="6" max="160" value="36">
+      </label>
+    </fieldset>
+
+    <fieldset id="format" hidden>
+      <legend>Save as</legend>
+      <div class="switch">
+        <label><input type="radio" name="format" value=".mov" checked><span>MOV</span></label>
+        <label><input type="radio" name="format" value=".webm"><span>WebM</span></label>
+      </div>
+      <p id="format-note"></p>
+    </fieldset>
+
+    <div class="actions">
+      <label id="gpu-row" hidden><input id="gpu" type="checkbox" checked> Use graphics card (faster)</label>
+      <button id="save" class="primary" disabled>Save</button>
+      <button id="save-all" hidden>Save all</button>
+    </div>
+  </aside>
+
+  <nav id="queue" aria-label="Files" hidden>
+    <ul></ul>
+    <button id="add">Add files</button>
+  </nav>
+  <script src="app.js"></script>
+</body>
+</html>

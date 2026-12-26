@@ -1,0 +1,34 @@
+[package]
+name = "tanggal"
+version = "0.1.0"
+description = "Free, offline background remover for photos and videos on Windows"
+authors = ["David Jamandre"]
+license = "GPL-3.0-only"
+edition = "2024"
+
+[lib]
+name = "tanggal"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tanggal-app"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "load-dynamic", "directml", "api-24"] }
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+
+[profile.dev]
+opt-level = 3
+debug = false
+
+[profile.release]
+lto = "thin"
+strip = true
