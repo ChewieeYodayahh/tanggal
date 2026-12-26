@@ -1,0 +1,16 @@
+node_modules/
+target/
+.next/
+next-env.d.ts
+.vercel/
+app/src-tauri/vendor/*
+!app/src-tauri/vendor/.gitkeep
+app/src-tauri/gen/
+graphify-out/cache/
+.env*
+!.env.example
+*.pem
+*.key
+PLAN.md
+*.plan.md
+.DS_Store
