@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Analytics } from '@vercel/analytics/next'
 import localFont from 'next/font/local'
 import './globals.css'
 
@@ -22,7 +23,10 @@ export const viewport: Viewport = { themeColor: '#D6E6F2' }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${onest.variable} ${bagel.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   )
 }
