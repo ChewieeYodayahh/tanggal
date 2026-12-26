@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "resources": {
+      "vendor/*.onnx": "vendor/",
+      "vendor/ffmpeg.exe": "vendor/ffmpeg.exe",
+      "vendor/*.dll": "./"
+    }
+  }
+}

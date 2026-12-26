@@ -14,7 +14,7 @@ Run these in `app`:
 - `npm ci && npm run vendor`: downloads models, FFmpeg and ONNX Runtime. They are not in git.
 - `npm run dev`: opens the app.
 - `npm test`: tests the engine.
-- `npm run build && npm run test:window`: tests the real window. Needs `cargo install tauri-driver`.
+- `npm run build && npm run test:window`: tests the real window. On Linux it needs `cargo install tauri-driver`.
 
 Run these in `site`: `npm run dev`, `npm run build`.
 

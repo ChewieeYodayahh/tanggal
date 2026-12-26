@@ -53,7 +53,11 @@ pub struct Engine {
 impl Engine {
     pub fn new(vendor: &Path) -> Result<Self> {
         let library = if cfg!(windows) { "onnxruntime.dll" } else { "libonnxruntime.so" };
-        let environment = ort::init_from(vendor.join(library)).map_err(text)?.with_telemetry(false).build().map_err(text)?;
+        let library = [vendor.join(library), vendor.with_file_name(library)]
+            .into_iter()
+            .find(|path| path.exists())
+            .ok_or("Part of Tanggal is missing. Install it again.")?;
+        let environment = ort::init_from(library).map_err(text)?.with_telemetry(false).build().map_err(text)?;
         Ok(Self { vendor: vendor.to_owned(), environment, gpu: cfg!(windows), object: None, person: None })
     }
 

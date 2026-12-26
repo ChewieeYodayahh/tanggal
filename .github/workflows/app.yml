@@ -31,13 +31,13 @@ jobs:
       - run: npm run vendor
       - run: npm test -- -- --nocapture
       - run: npm run build
-      - run: cargo install tauri-driver --locked
       - name: Test the installed app
         run: |
           installer=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe)
           powershell -Command "Start-Process -Wait '$installer' '/S'"
           export TANGGAL_EXE="$(cygpath -w "$LOCALAPPDATA/Tanggal/tanggal-app.exe")"
           ls -la "$LOCALAPPDATA/Tanggal" "$LOCALAPPDATA/Tanggal/vendor"
+          test -f "$LOCALAPPDATA/Tanggal/msvcp140.dll"
           npm run test:window
         env:
           TANGGAL_SHOTS: ${{ github.workspace }}/shots

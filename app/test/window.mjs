@@ -14,7 +14,7 @@ const photo = join(root, 'src-tauri', 'tests', 'coffee.png')
 const shots = process.env.TANGGAL_SHOTS
 const folder = mkdtempSync(join(tmpdir(), 'tanggal-'))
 let driver
-let session
+let app
 
 async function call(method, path, body) {
   const response = await fetch(`http://127.0.0.1:4444${path}`, { method, body: body && JSON.stringify(body) })
@@ -22,7 +22,65 @@ async function call(method, path, body) {
   if (!response.ok) throw new Error(value?.message ?? response.statusText)
   return value
 }
-const run = (script, ...args) => call('POST', `${session}/execute/sync`, { script, args })
+
+async function openWithDriver() {
+  driver = spawn('tauri-driver', { stdio: 'inherit' })
+  await sleep(2000)
+  const { sessionId } = await call('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application } } } })
+  const session = `/session/${sessionId}`
+  return {
+    run: (script, ...args) => call('POST', `${session}/execute/sync`, { script, args }),
+    screenshot: () => call('GET', `${session}/screenshot`),
+    drag: (points) => call('POST', `${session}/actions`, { actions: [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: [
+      { type: 'pointerMove', duration: 0, ...points[0] }, { type: 'pointerDown', button: 0 },
+      ...points.slice(1).map((point) => ({ type: 'pointerMove', duration: 100, ...point })), { type: 'pointerUp', button: 0 }
+    ] }] }),
+    close: () => call('DELETE', session)
+  }
+}
+
+async function openWithDevTools() {
+  driver = spawn(application, { stdio: 'inherit', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' } })
+  driver.on('exit', (code) => console.log('The app closed with code', code))
+  let target
+  for (let i = 0; i < 120 && !target; i++) {
+    await sleep(500)
+    const pages = await fetch('http://127.0.0.1:9222/json').then((r) => r.json()).catch(() => [])
+    target = pages.find((page) => page.type === 'page')
+  }
+  assert.ok(target, 'the window opens')
+  const socket = new WebSocket(target.webSocketDebuggerUrl)
+  await new Promise((done, fail) => { socket.onopen = done; socket.onerror = fail })
+  const waiting = new Map()
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data)
+    waiting.get(message.id)?.(message)
+    waiting.delete(message.id)
+  }
+  let last = 0
+  const send = (method, params) => new Promise((done, fail) => {
+    waiting.set(++last, ({ result, error }) => (error ? fail(new Error(error.message)) : done(result)))
+    socket.send(JSON.stringify({ id: last, method, params }))
+  })
+  const mouse = (type, point) => send('Input.dispatchMouseEvent', { type, ...point, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 })
+  return {
+    async run(script, ...args) {
+      const expression = `(function () { ${script} }).apply(null, ${JSON.stringify(args)})`
+      const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, returnByValue: true })
+      if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
+      return result.value
+    },
+    screenshot: async () => (await send('Page.captureScreenshot', { format: 'png' })).data,
+    async drag(points) {
+      await mouse('mousePressed', points[0])
+      for (const point of points.slice(1)) await mouse('mouseMoved', point)
+      await mouse('mouseReleased', points.at(-1))
+    },
+    close: async () => socket.close()
+  }
+}
+
+const run = (...args) => app.run(...args)
 
 async function until(script, seconds = 180) {
   for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(150)) if (await run(`return !!(${script})`)) return
@@ -31,16 +89,12 @@ async function until(script, seconds = 180) {
 async function shot(name) {
   if (!shots) return
   mkdirSync(shots, { recursive: true })
-  writeFileSync(join(shots, `${name}.png`), Buffer.from(await call('GET', `${session}/screenshot`), 'base64'))
-}
-async function press(selector) {
-  const element = await call('POST', `${session}/element`, { using: 'css selector', value: selector })
-  await call('POST', `${session}/element/${Object.values(element)[0]}/click`, {})
+  writeFileSync(join(shots, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'))
 }
 const click = (selector) => run('document.querySelector(arguments[0]).click()', selector)
 const saved = () => until("!saving && document.querySelector('#toast span').textContent === 'Saved.'", 400)
 async function saveTo() {
-  await run("document.querySelector('#toast span').textContent = ''; save([active], arguments[0])", folder)
+  await run("document.querySelector('#toast span').textContent = ''; void save([active], arguments[0])", folder)
   await saved()
 }
 function pixel(file, x, y) {
@@ -49,15 +103,12 @@ function pixel(file, x, y) {
 }
 
 before(async () => {
-  driver = spawn('tauri-driver', process.env.EDGEWEBDRIVER ? ['--native-driver', join(process.env.EDGEWEBDRIVER, 'msedgedriver.exe')] : [], { stdio: 'inherit' })
-  await sleep(2000)
-  const { sessionId } = await call('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application } } } })
-  session = `/session/${sessionId}`
+  app = windows ? await openWithDevTools() : await openWithDriver()
   await until("typeof addFiles === 'function'")
   await run("window.problems = []; addEventListener('error', (e) => problems.push(e.message)); addEventListener('unhandledrejection', (e) => problems.push(String(e.reason)))")
 })
 after(async () => {
-  await call('DELETE', session).catch(() => {})
+  await app?.close().catch(() => {})
   driver?.kill()
 })
 
@@ -74,14 +125,11 @@ test('photo: remove, erase, undo, save', { timeout: 500000 }, async () => {
 
   await click('input[name=tool][value=erase]')
   const [x, y] = await run("const b = view.getBoundingClientRect(); return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)]")
-  await call('POST', `${session}/actions`, { actions: [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: [
-    { type: 'pointerMove', duration: 0, x: x - 30, y }, { type: 'pointerDown', button: 0 },
-    { type: 'pointerMove', duration: 200, x: x + 30, y }, { type: 'pointerUp', button: 0 }
-  ] }] })
+  await app.drag([{ x: x - 30, y }, { x, y }, { x: x + 30, y }])
   await shot('3-erase')
   await saveTo()
   assert.ok(pixel(join(folder, 'coffee-tanggal (2).png'), 300, 200)[3] < 10, 'the brush erases')
-  await press('#undo')
+  await click('#undo')
   await saveTo()
   assert.ok(pixel(join(folder, 'coffee-tanggal (3).png'), 300, 200)[3] > 245, 'undo brings it back')
   await click('input[name=tool][value=move]')
@@ -98,7 +146,7 @@ test('video: preview, transparent save, new background, stop', { timeout: 900000
   await until("items[1].status === 'ready' && doc?.cutout && doc.item === items[1]")
   await sleep(1300)
   await shot('4-video')
-  await run("document.querySelector('#toast span').textContent = ''; save([active], arguments[0])", folder)
+  await run("document.querySelector('#toast span').textContent = ''; void save([active], arguments[0])", folder)
   await until('livePreview')
   await shot('5-saving')
   await saved()
@@ -116,9 +164,9 @@ test('video: preview, transparent save, new background, stop', { timeout: 900000
   assert.ok(green > 150 && red < 40, 'the new color is behind the subject')
   assert.ok(statSync(mp4).size > 1000)
 
-  await run("save([active], arguments[0])", folder)
+  await run("void save([active], arguments[0])", folder)
   await until('livePreview')
-  await press('#cancel')
+  await click('#cancel')
   await until('!saving')
   assert.ok(!existsSync(join(folder, 'my clip-tanggal (2).mp4')), 'a stopped video leaves nothing behind')
   await click('input[name=background][value=blur]')

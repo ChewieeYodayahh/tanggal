@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, globSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
@@ -36,5 +36,14 @@ if (!libraries.every((name) => existsSync(join(vendor, name.replace('.so.1', '.s
   for (const name of libraries) {
     copyFileSync(join(folder, 'package', 'bin', 'napi-v6', process.platform, 'x64', name), join(vendor, name.replace('.so.1', '.so')))
   }
+}
+
+if (windows) {
+  const redistributable = globSync('C:/Program Files*/Microsoft Visual Studio/*/*/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT').sort().at(-1)
+  const source = redistributable ?? join(process.env.SystemRoot, 'System32')
+  for (const name of ['msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_atomic_wait.dll', 'vcruntime140.dll', 'vcruntime140_1.dll']) {
+    copyFileSync(join(source, name), join(vendor, name))
+  }
+  console.log(`Copied the Visual C++ runtime from ${source}`)
 }
 console.log('Everything the app needs is in src-tauri/vendor')
